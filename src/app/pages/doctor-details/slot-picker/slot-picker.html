@@ -91,15 +91,17 @@
         </div>
     </div>
 </div>
-<!-- ========================================= -->
-<!-- Appointment Sheet -->
-<!-- ========================================= -->
+
 <app-sheet [open]="isSheetOpen" (openChange)="isSheetOpen = $event" side="right" width="500px"
     title="Appointment Details" description="Review your appointment details before continuing">
     <!-- Sheet Content -->
     <div class="space-y-6">
-        <app-appointment-preview-sheet [doctor]="doctorDetails()" [selectedDate]="selectedDate()"
+        <!-- <app-appointment-preview-sheet [doctor]="doctorDetails()" [selectedDate]="selectedDate()"
             [selectedSlot]="selectedSlot()" [patient]="patientDetails()">
+        </app-appointment-preview-sheet> -->
+        <app-appointment-preview-sheet [doctor]="doctorDetails()" [selectedDate]="selectedDate()"
+            [selectedSlot]="selectedSlot()" [patient]="patientDetails()"
+            (appointmentDataChange)="onAppointmentDataChange($event)">
         </app-appointment-preview-sheet>
     </div>
     <!-- Sheet Footer -->
@@ -110,19 +112,17 @@
              hover:bg-gray-50" (click)="closeSheet()">
             Cancel
         </button>
-            <app-button
-        [disabled]="isBooking()"
-        (click)="confirmAppointment()">
+        <app-button [disabled]="isBooking()" (click)="confirmAppointment()">
 
-        @if (isBooking()) {
+            @if (isBooking()) {
             <span class="flex items-center gap-2">
                 <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
                 Booking...
             </span>
-        } @else {
+            } @else {
             Confirm Appointment
-        }
+            }
 
-    </app-button>
+        </app-button>
     </div>
 </app-sheet>

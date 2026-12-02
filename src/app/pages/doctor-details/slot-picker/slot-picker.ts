@@ -49,7 +49,6 @@ export class SlotPicker implements OnInit {
 
   isLoading = signal(false);
   isSheetOpen = false;
-
   isBooking = signal(false);
   private router = inject(Router);
   private srv = inject(GHOService);
@@ -68,21 +67,27 @@ export class SlotPicker implements OnInit {
     this.onDateSelect(new Date());
   }
 
+  onAppointmentDataChange(data: {
+    reason: string;
+    notes: string;
+    appointmentType: string;
+  }): void {
+    this.appointmentData = {
+      ...data
+    };
+  }
+
   onDateSelect(date: Date): void {
     if (!this.doctorId) return;
-
     this.selectedDate.set(date);
     this.selectedSlot.set(null);
     this.isLoading.set(true);
-
     const formattedDate = formatDateToMMDDYYYYFromDate(date);
-
     const tv = [
       { T: 'dk1', V: this.doctorId },
       { T: 'dk2', V: formattedDate },
       { T: 'c10', V: '12' },
     ];
-
     this.srv.getdata('care', tv).subscribe({
       next: (res) => {
         if (res.Status === 1) {
@@ -104,77 +109,42 @@ export class SlotPicker implements OnInit {
     });
   }
 
-  // confirmAppointment(): void {
-  //   const slot = this.selectedSlot();
-  //   const doctor = this.doctorDetails();
-
-  //   const tv = [
-  //     { T: 'dk1', V: this.patientId },
-  //     { T: 'dk2', V: doctor.drid },
-  //     { T: 'c1', V: slot.IsTM },
-  //     { T: 'c2', V: slot.ID },
-  //     { T: 'c3', V: this.appointmentData.reason || '' },
-  //     { T: 'c4', V: this.appointmentData.notes || '' },
-  //     { T: 'c5', V: this.appointmentData.appointmentType || '' },
-  //     { T: 'c10', V: '5' },
-  //   ];
-
-  //   this.srv.getdata('care', tv).subscribe({
-  //     next: (res) => {
-  //       if (res.Status === 1) {
-  //         this.closeSheet();
-  //         this.toastr.success(res?.Data[0]?.[0]?.msg);
-  //       } else {
-  //         this.toastr.error(res?.Info)
-  //       }
-  //     },
-  //     error: (error) => {
-  //       console.error('Error adding appointment:', error);
-  //     },
-  //   });
-  // }
 
   confirmAppointment(): void {
-  if (this.isBooking()) return;
+    if (this.isBooking()) return;
+    const slot = this.selectedSlot();
+    const doctor = this.doctorDetails();
+    if (!slot || !doctor || !this.patientId) return;
+    this.isBooking.set(true);
+    const tv = [
+      { T: 'dk1', V: this.patientId },
+      { T: 'dk2', V: doctor.drid },
+      { T: 'c1', V: slot.IsTM },
+      { T: 'c2', V: slot.ID },
+      { T: 'c3', V: this.appointmentData.reason || '' },
+      { T: 'c4', V: this.appointmentData.notes || '' },
+      { T: 'c5', V: this.appointmentData.appointmentType || '' },
+      { T: 'c10', V: '5' },
+    ];
 
-  const slot = this.selectedSlot();
-  const doctor = this.doctorDetails();
-
-  if (!slot || !doctor || !this.patientId) return;
-
-  this.isBooking.set(true);
-
-  const tv = [
-    { T: 'dk1', V: this.patientId },
-    { T: 'dk2', V: doctor.drid },
-    { T: 'c1', V: slot.IsTM },
-    { T: 'c2', V: slot.ID },
-    { T: 'c3', V: this.appointmentData.reason || '' },
-    { T: 'c4', V: this.appointmentData.notes || '' },
-    { T: 'c5', V: this.appointmentData.appointmentType || '' },
-    { T: 'c10', V: '5' },
-  ];
-
-  this.srv.getdata('care', tv).subscribe({
-    next: (res) => {
-      if (res.Status === 1) {
-        this.toastr.success(res?.Data[0]?.[0]?.msg);
-
-        this.closeSheet();
-
-        this.router.navigate(['/dashboard']);
-      } else {
-        this.toastr.error(res?.Info);
+    this.srv.getdata('care', tv).subscribe({
+      next: (res) => {
+        if (res.Status === 1) {
+          this.toastr.success(res?.Data[0]?.[0]?.msg);
+          this.closeSheet();
+          this.router.navigate(['/dashboard']);
+        } else {
+          this.toastr.error(res?.Info);
+          this.isBooking.set(false);
+        }
+      },
+      error: (error) => {
+        console.error('Error adding appointment:', error);
+        this.toastr.error('Unable to book appointment. Please try again.');
         this.isBooking.set(false);
-      }
-    },
-    error: (error) => {
-      console.error('Error adding appointment:', error);
-      this.toastr.error('Unable to book appointment. Please try again.');
-      this.isBooking.set(false);
-    },
-  });
-}
+      },
+    });
+  }
 
   onSlotSelect(slot: any): void {
     this.selectedSlot.set(slot);
