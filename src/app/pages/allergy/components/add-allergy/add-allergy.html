@@ -1,11 +1,10 @@
+
 <form [formGroup]="allergyForm" (ngSubmit)="submit()" class="flex flex-col h-full min-h-0">
 
     <div class="space-y-2 overflow-y-auto px-1">
 
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>
-                Allergic To
-            </mat-label>
+            <mat-label>Allergic To</mat-label>
 
             <input
                 matInput
@@ -15,19 +14,14 @@
 
             @if (
                 allergyForm.get('allergyDesc')?.hasError('required')
-                &&
-                allergyForm.get('allergyDesc')?.touched
+                && allergyForm.get('allergyDesc')?.touched
             ) {
-                <mat-error>
-                    Allergic to is required
-                </mat-error>
+                <mat-error>Allergic to is required</mat-error>
             }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>
-                Allergy Type
-            </mat-label>
+            <mat-label>Allergy Type</mat-label>
 
             <input
                 matInput
@@ -37,19 +31,14 @@
 
             @if (
                 allergyForm.get('allergyType')?.hasError('required')
-                &&
-                allergyForm.get('allergyType')?.touched
+                && allergyForm.get('allergyType')?.touched
             ) {
-                <mat-error>
-                    Allergy type is required
-                </mat-error>
+                <mat-error>Allergy type is required</mat-error>
             }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>
-                Reported Institution
-            </mat-label>
+            <mat-label>Reported Institution</mat-label>
 
             <input
                 matInput
@@ -58,16 +47,16 @@
             />
         </mat-form-field>
 
+        <!-- Initial Occurrence: Month and Year -->
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>
-                Initial Occurrence
-            </mat-label>
+            <mat-label>Initial Occurrence</mat-label>
 
             <input
                 matInput
                 [matDatepicker]="initialOccurrencePicker"
                 formControlName="initialOccurrence"
-                placeholder="Select date"
+                placeholder="Select month and year"
+                readonly
             />
 
             <mat-datepicker-toggle
@@ -75,24 +64,22 @@
                 [for]="initialOccurrencePicker">
             </mat-datepicker-toggle>
 
-            <mat-datepicker #initialOccurrencePicker>
+            <mat-datepicker
+                #initialOccurrencePicker
+                startView="multi-year"
+                (monthSelected)="setMonthAndYear($event, initialOccurrencePicker)">
             </mat-datepicker>
 
             @if (
                 allergyForm.get('initialOccurrence')?.hasError('required')
-                &&
-                allergyForm.get('initialOccurrence')?.touched
+                && allergyForm.get('initialOccurrence')?.touched
             ) {
-                <mat-error>
-                    Initial occurrence date is required
-                </mat-error>
+                <mat-error>Initial occurrence is required</mat-error>
             }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>
-                Reactions
-            </mat-label>
+            <mat-label>Reactions</mat-label>
 
             <textarea
                 matInput
