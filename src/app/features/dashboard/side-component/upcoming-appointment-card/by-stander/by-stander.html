@@ -1,0 +1,73 @@
+<form [formGroup]="bystanderForm" (ngSubmit)="submit()" class="flex flex-col gap-3">
+
+    <!-- Full Name -->
+    <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Full Name</mat-label>
+        <input matInput formControlName="fullName" placeholder="Enter full name" />
+
+        @if (bystanderForm.get('fullName')?.hasError('required') &&
+        bystanderForm.get('fullName')?.touched) {
+        <mat-error>Full name is required</mat-error>
+        }
+    </mat-form-field>
+    <div class="flex w-full gap-2">
+        <mat-form-field appearance="outline" class="!w-50 !shrink-0">
+            <mat-label>Code</mat-label>
+            <mat-select formControlName="countryId" (selectionChange)="onCountryChange($event.value)">
+                @if (loadingCountries) {
+                <mat-option disabled>Loading...</mat-option>
+                } @else {
+                @for (country of countries; track country.CountryID) {
+                <mat-option [value]="country.CountryID">
+                    +{{ country.CountryCode }} {{ country.CountryName }}
+                </mat-option>
+                }
+                }
+
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="!flex-1 !min-w-0">
+            <mat-label>Phone Number</mat-label>
+
+            <input matInput type="tel" formControlName="phoneNumber" placeholder="Enter phone number" />
+        </mat-form-field>
+
+    </div>
+
+    <!-- Relationship -->
+    <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Relationship</mat-label>
+
+        <mat-select formControlName="relationship">
+            @for (relation of relationOptions; track relation.value) {
+            <mat-option [value]="relation.value">
+                {{ relation.label }}
+            </mat-option>
+            }
+        </mat-select>
+
+        @if (bystanderForm.get('relationship')?.hasError('required') &&
+        bystanderForm.get('relationship')?.touched) {
+        <mat-error>Relationship is required</mat-error>
+        }
+    </mat-form-field>
+
+    <!-- Footer -->
+    <div class="flex justify-end gap-2 border-t border-gray-200 pt-4">
+
+        <button type="button"
+            class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+            (click)="cancel()">
+            Cancel
+        </button>
+
+        <button mat-flat-button type="submit" [disabled]="submitting || loadingCountries">
+            @if (submitting) {
+            <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+            Add Bystander
+            }
+        </button>
+
+    </div>
+</form>

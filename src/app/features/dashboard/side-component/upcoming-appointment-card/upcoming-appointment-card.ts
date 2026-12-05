@@ -4,15 +4,19 @@ import {
   ChangeDetectionStrategy,
   signal,
   inject,
-  OnChanges,
-  SimpleChanges,
+  OnInit,
 } from '@angular/core';
 
-import { NgOptimizedImage,DatePipe } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
+import { Router } from '@angular/router';
 
 import { StatusBadge } from '../../../../components/status-badge/status-badge';
 import { CancelAppointment } from '../../../../components/cancel-appointment/cancel-appointment';
-import { Router } from '@angular/router';
+import { Dialog } from '../../../../components/dialog/dialog';
+import { ByStander } from './by-stander/by-stander';
+import { tags } from '../../../../models/gho-model';
+import { GHOService } from '../../../../services/gho.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-upcoming-appointment-card',
@@ -21,30 +25,36 @@ import { Router } from '@angular/router';
     StatusBadge,
     NgOptimizedImage,
     CancelAppointment,
-    DatePipe
+    Dialog,
+    ByStander
   ],
   templateUrl: './upcoming-appointment-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UpcomingAppointmentCard implements OnChanges {
+export class UpcomingAppointmentCard implements OnInit {
+
   private readonly router = inject(Router);
-
+  private srv = inject(GHOService);
+  private toastr = inject(ToastrService);
   @Input() appointment: any;
-
   @Input() isLoading = false;
-
   @Input() patientId: any;
 
   showCancelDialog = signal(false);
+  showBystanderDialog = signal(false);
+  bystanders = signal<any[]>([]);
+  ngOnInit(): void {
+    this.getBystander();
+  }
 
   get paymentStatus(): string {
     return this.appointment?.PayStatus?.trim()?.toLowerCase() || 'unknown';
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['appointment']) {
-    }
+  openBystanderDialog(): void {
+    this.showBystanderDialog.set(true);
   }
+
 
   handleViewClick(): void {
     this.router.navigate([
@@ -63,5 +73,55 @@ export class UpcomingAppointmentCard implements OnChanges {
 
   refetchAppointments(): void {
     this.showCancelDialog.set(false);
+  }
+
+
+  getBystander(): void {
+    const tv: tags[] = [
+      { T: 'dk1', V: this.appointment?.ID },
+      { T: 'c10', V: '5' }
+    ];
+
+    this.srv.getdata('bystander', tv).subscribe({
+      next: (r) => {
+        this.bystanders.set(r.Data?.[0] ?? []);
+      },
+      error: (err) => {
+        console.error('Bystander API Error:', err);
+        this.toastr.error('Failed to load bystander details');
+      }
+    });
+  }
+
+  onBystanderSaved(data: any): void {
+    this.showBystanderDialog.set(false);
+    this.getBystander();
+  }
+
+  deleteBystander(person: any): void {
+    const tv: tags[] = [
+      {
+        T: 'dk1',
+        V: person.ByStanderID
+      },
+      {
+        T: 'c10',
+        V: '4'
+      }
+    ];
+    this.srv.getdata('bystander', tv).subscribe({
+      next: (r) => {
+        if (r.Status === 1) {
+          this.toastr.success('Bystander deleted successfully');
+          this.getBystander();
+        } else {
+          this.toastr.error(r.Error || 'Failed to delete bystander');
+        }
+      },
+      error: (err) => {
+        console.error('Delete Bystander Error:', err);
+        this.toastr.error('Failed to delete bystander');
+      }
+    });
   }
 }
